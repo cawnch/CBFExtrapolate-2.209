@@ -134,7 +134,7 @@ static void syncFakePlayer(PlayerObject *fake, PlayerObject *real) {
   fake->m_touchedRing = real->m_touchedRing;
   fake->m_touchedCustomRing = real->m_touchedCustomRing;
   fake->m_touchedGravityPortal = real->m_touchedGravityPortal;
-  fake->m_ringRelatedSet = real->m_ringRelatedSet;
+  fake->m_usedRings = real->m_usedRings;
   fake->m_lastActivatedPortal = real->m_lastActivatedPortal;
 
   if (fake->m_collisionLogTop)
@@ -172,7 +172,7 @@ static void syncFakePlayer(PlayerObject *fake, PlayerObject *real) {
   fake->m_stateFlipGravity = real->m_stateFlipGravity;
   fake->m_stateForce = real->m_stateForce;
   fake->m_stateForceVector = real->m_stateForceVector;
-  fake->m_jumpPadRelated = real->m_jumpPadRelated;
+  fake->m_touchedForceIds = real->m_touchedForceIds;
 
   fake->m_dashX = real->m_dashX;
   fake->m_dashY = real->m_dashY;
@@ -452,7 +452,7 @@ class $modify(MyBGL, GJBaseGameLayer) {
   }
 
   void collisionCheckObjects(PlayerObject *player,
-                             gd::vector<GameObject *> *objects, int length,
+                             std::vector<GameObject *> *objects, int length,
                              float dt) {
     if (g_softToggle) {
       GJBaseGameLayer::collisionCheckObjects(player, objects, length, dt);
@@ -943,7 +943,7 @@ class $modify(MyBGL, GJBaseGameLayer) {
         double warpedDt = dtSeconds * timeScale;
         float dtFloat = static_cast<float>(warpedDt);
 
-        gd::unordered_map<int, GJValueTween> filteredTweens;
+        std::unordered_map<int, GJValueTween> filteredTweens;
         for (const auto &[actionID, tween] : m_gameState.m_tweenActions) {
           if (actionID == 1 || actionID == 2 || actionID == 7 ||
               (actionID >= 10 && actionID <= 19) || actionID == 21 ||
@@ -1200,7 +1200,6 @@ class $modify(MyPlayer, PlayerObject) {
 
 class $modify(MyPlayLayer, PlayLayer) {
   static void onModify(auto &self) {
-    (void)self.setHookPriority("PlayLayer::init", Priority::VeryEarly);
     (void)self.setHookPriorityPre("PlayLayer::destroyPlayer",
                                   Priority::First - 100);
     (void)self.setHookPriority("PlayLayer::resetLevel", Priority::VeryEarly);
@@ -1209,13 +1208,6 @@ class $modify(MyPlayLayer, PlayLayer) {
     (void)self.setHookPriority("PlayLayer::delayedResetLevel",
                                Priority::VeryEarly);
     (void)self.setHookPriority("PlayLayer::fullReset", Priority::VeryEarly);
-  }
-
-  bool init(GJGameLevel *level, bool useReplay, bool dontCreateObjects) {
-    if (!PlayLayer::init(level, useReplay, dontCreateObjects))
-      return false;
-
-    return true;
   }
 
   void resetExtrapolation() {

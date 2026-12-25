@@ -319,18 +319,8 @@ void bumpPlayerFromGJBGL(GJBaseGameLayer *pl, PlayerObject *player,
 //     return ret;
 // }
 
-static void *g_PlayerObject_getOrientedBox = nullptr;
-static void *g_PlayerObject_updateOrientedBox = nullptr;
-
-$execute {
-  g_PlayerObject_getOrientedBox =
-      reinterpret_cast<void *>(geode::base::get() + 0x38a8c0);
-  g_PlayerObject_updateOrientedBox =
-      reinterpret_cast<void *>(geode::base::get() + 0x19e5f0);
-}
-
 void collisionCheckObjects(GJBaseGameLayer *pl, PlayerObject *player,
-                           gd::vector<GameObject *> *objects, int objectCount,
+                           std::vector<GameObject *> *objects, int objectCount,
                            float dt, bool enableSolids) {
   if (objectCount <= 0)
     return;
@@ -577,12 +567,12 @@ void collisionCheckObjects(GJBaseGameLayer *pl, PlayerObject *player,
         ForceBlockGameObject *forceBlock = (ForceBlockGameObject *)object;
         int forceID = forceBlock->m_forceID;
         if (forceID > 0) {
-          if (player->m_jumpPadRelated.count(forceID)) {
-            if (player->m_jumpPadRelated.at(forceID)) {
+          if (player->m_touchedForceIds.count(forceID)) {
+            if (player->m_touchedForceIds.at(forceID)) {
               break;
             }
           }
-          player->m_jumpPadRelated.insert({forceID, true});
+          player->m_touchedForceIds.insert({forceID, true});
         }
 
         // void* fnPtr = reinterpret_cast<void*>(geode::base::get()

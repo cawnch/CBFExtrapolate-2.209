@@ -1,3 +1,7 @@
+# 2.4.0
+- Updated to Geometry Dash 2.2091 and Geode 6.1.0
+- Removed the unused Custom Keybinds dependency
+
 # 2.3.6
 - Fixed some levels not working correctly
 
